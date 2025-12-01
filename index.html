@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malla Curricular Interactiva</title>
+    <!-- Incluye Tailwind CSS para un estilo moderno y responsivo -->
+    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+     <link rel="stylesheet" href="style.css">
+     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+</head>
+<body class="bg-gray-100 font-sans antialiased text-gray-800">
+
+<div id="welcome-popup" class="popup-overlay">
+    <div class="popup-box animated-popup">
+        <h2>Bienvenida Carla Guzmán</h2>
+        <button id="close-popup" class="popup-btn">GOES!</button>
+    </div>
+</div>
+
+<div id="approval-popup" class="popup-overlay" style="display:none;">
+    <div class="popup-box animated-popup">
+        <h2 id="approval-message">¡Felicidades! Aprobaste:</h2>
+        <button id="close-approval-popup" class="popup-btn">Cerrar</button>
+    </div>
+</div>
+
+    <div class="container mx-auto p-4 md:p-8">
+        <h1 class="Titulo_malla">Diseño Gráfico Carla Gúzman</h1>
+        
+        <div class="info">
+    <div id="status-message" class="status-box hidden" role="alert">
+        <strong class="font-bold">¡Información!</strong>
+        <span class="block sm:inline" id="status-text"></span>
+    </div>
+
+    <div class="flex justify-end mb-6">
+        <button id="clearProgressBtn" class="clear-btn">
+            Restablecer Progreso
+        </button>
+    </div>
+</div>
+    <div class="separacion">
+        <div class="malla_container">
+            <table class="w-full border-collapse">
+                <thead>
+                    <tr id="semester-headers">
+                        <!-- Los encabezados de semestre se generarán aquí por JS -->
+                    </tr>
+                </thead>
+                <tbody id="malla-body">
+                    <!-- Las materias se generarán aquí por JS -->
+                </tbody>
+            </table>
+        </div>
+      </div>    
+      
+      
+       <div class="leyenda-container">
+            <h2 class="leyenda-title">Leyenda</h2>
+
+            <div class="leyenda-item">
+            <div class="leyenda-icon aprobada"></div>
+            <span>Materia Aprobada</span>
+            </div>
+
+            <div class="leyenda-item">
+                <div class="leyenda-icon disponible"></div>
+                <span>Materia Disponible</span>
+            </div>
+
+            <div class="leyenda-item">
+                <div class="leyenda-icon bloqueada"></div>
+                <span>Materia Bloqueada (faltan prerrequisitos)</span>
+            </div>
+        </div>
+    </div>
+    <div>
+        <p class="mensaje">De alexander para Carla.
+            Te amo con todo mi corazón bonita
+        </p>
+    </div>
+
+    <script>
+
+document.addEventListener("DOMContentLoaded", function () {
+    const popup = document.getElementById("welcome-popup");
+    const closeBtn = document.getElementById("close-popup");
+
+    // Mostrar el pop up al iniciar (con animación)
+    popup.style.display = "flex";
+
+    // Cerrar el pop up
+    closeBtn.addEventListener("click", () => {
+        popup.style.display = "none";
+    });
+});
+
+
+function showStatusMessage(message, type = 'info') {
+    statusText.textContent = message;
+
+    // limpiar estados
+    statusMessage.classList.remove('hidden', 'success', 'error', 'info');
+
+    // aplicar estilo según tipo
+    statusMessage.classList.add(type);
+
+    // mostrar
+    statusMessage.classList.remove('hidden');
+}
+        // Definición de las materias de la carrera
+const coursesData = [
+  // Semestre 1
+  { id: 'con-cult', name: 'Contexto Cultural del Diseño Gráfico', semester: 1, prerequisites: [] },
+  { id: 'el-dis', name: 'Elementos del Diseño Gráfico', semester: 1, prerequisites: [] },
+  { id: 'rep-graf', name: 'Representación Gráfica', semester: 1, prerequisites: [] },
+  { id: 'hab-num', name: 'Habilidades Numéricas', semester: 1, prerequisites: [] },
+  { id: 'hab-com', name: 'Habilidades básicas de comunicación', semester: 1, prerequisites: [] },
+
+  // Semestre 2
+  { id: 'com-sem', name: 'Comunicación y Semiótica', semester: 2, prerequisites: [] },
+  { id: 'prod-piez', name: 'Producción de Piezas Gráficas', semester: 2, prerequisites: [] },
+  { id: 'hab-len-mat', name: 'Habilidades del Lenguaje Matemático', semester: 2, prerequisites: ['hab-num'] },
+  { id: 'hab-com-ef', name: 'Habilidades de comunicación efectiva', semester: 2, prerequisites: ['hab-com'] },
+
+  // Semestre 3
+  { id: 'ref-tend', name: 'Referentes y Tendencias del Diseño Gráfico', semester: 3, prerequisites: [] },
+  { id: 'prod-sis-graf', name: 'Producción de Sistemas Gráficos', semester: 3, prerequisites: ['prod-piez'] },
+  { id: 'ing-bas-1', name: 'Inglés Básico I', semester: 3, prerequisites: [] },
+  { id: 'fund-ant', name: 'Fundamentos de Antropología', semester: 3, prerequisites: [] },
+
+  // Semestre 4
+  { id: 'empr-serv-graf', name: 'Emprendimiento y servicios gráficos', semester: 4, prerequisites: ['prod-sis-graf'] },
+  { id: 'prot-int', name: 'Prototipo interactivo', semester: 4, prerequisites: [] },
+  { id: 'brand', name: 'Branding', semester: 4, prerequisites: [] },
+  { id: 'ing-bas-2', name: 'Inglés Básico II', semester: 4, prerequisites: ['ing-bas-1'] },
+  { id: 'et-trabj', name: 'Ética para el trabajo', semester: 4, prerequisites: ['fund-ant'] },
+  { id: 'for-cris', name: 'Curso formación cristiana', semester: 4, prerequisites: [] },
+  
+
+  // Semestre 5
+  { id: 'arq-dis-int', name: 'Arquitectura y Diseño de Interfaces', semester: 5, prerequisites: ['empr-serv-graf','prot-int'] },
+  { id: 'dis-img-corp', name: 'Diseño de Imagen Corporativa', semester: 5, prerequisites: ['empr-serv-graf','brand']},    
+  { id: 'prac-lab', name: 'Práctica laboral', semester: 5, prerequisites: [] },     
+  { id: 'ing-ele', name: 'Inglés Elemental', semester: 5, prerequisites: ['ing-bas-2'] },
+
+
+  // Semestre 6
+  { id: 'usab-exp-usu', name: 'Usabilidad y Experiencia de Usuario', semester: 6, prerequisites: ['arq-dis-int'] },
+  { id: 'dis-id', name: 'Diseño de Identidad', semester: 6, prerequisites: ['dis-img-corp'] },      
+  { id: 'ing-int', name: 'Inglés Intermedio', semester: 6, prerequisites: ['ing-ele'] },
+
+  //Semestre 7
+  { id: 'proy-prof', name: 'Proyecto Profesional', semester: 7, prerequisites: ['usab-exp-usu'] },
+  { id: 'proy-prof-2', name: 'Proyecto Profesional ', semester: 7, prerequisites: ['dis-id'] },
+  { id: 'esp-dis', name: 'Esp Diseño', semester: 7, prerequisites: ['ing-int'] },
+  { id: 'etica-prof', name: 'Ética Profesional', semester: 7, prerequisites: ['et-trabj'] },
+  
+
+
+  // Semestre 8
+  { id: 'proy-titulo', name: 'Portafolio de Título', semester: 8, prerequisites: ['proy-prof'] },
+  { id: 'practica', name: 'Práctica profesional', semester: 8, prerequisites: ['proy-prof'] },
+  
+   { id: 'proy-titulo-2', name: 'Portafolio de Título', semester: 8, prerequisites: ['proy-prof-2'] },
+   { id: 'practica-2', name: 'Práctica profesional', semester: 8, prerequisites: ['proy-prof-2'] },
+];
+
+        // Conjunto para almacenar los IDs de las materias aprobadas
+        let completedCourses = new Set();
+
+        // Referencias a elementos del DOM
+        const mallaBody = document.getElementById('malla-body');
+        const semesterHeaders = document.getElementById('semester-headers');
+        const clearProgressBtn = document.getElementById('clearProgressBtn');
+        const statusMessage = document.getElementById('status-message');
+        const statusText = document.getElementById('status-text');
+
+        /**
+         * Muestra un mensaje de estado temporal en la UI.
+         * @param {string} message - El texto del mensaje a mostrar.
+         * @param {string} type - Tipo de mensaje (e.g., 'success', 'info', 'error').
+         */
+        function showStatusMessage(message, type = 'info') {
+            statusText.textContent = message;
+            statusMessage.classList.remove('hidden', 'bg-green-100', 'border-green-400', 'text-green-700', 'bg-red-100', 'border-red-400', 'text-red-700', 'bg-blue-100', 'border-blue-400', 'text-blue-700');
+
+            if (type === 'success') {
+                statusMessage.classList.add('bg-green-100', 'border-green-400', 'text-green-700');
+            } else if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'border-red-400', 'text-red-700');
+            } else { // default 'info'
+                statusMessage.classList.add('bg-blue-100', 'border-blue-400', 'text-blue-700');
+            }
+            statusMessage.classList.remove('hidden');
+
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 3000); // Oculta el mensaje después de 3 segundos
+        }
+
+        /**
+         * Guarda el estado actual de las materias aprobadas en localStorage.
+         */
+        function saveState() {
+            try {
+                localStorage.setItem('completedCourses', JSON.stringify(Array.from(completedCourses)));
+                // console.log('Estado guardado:', Array.from(completedCourses)); // Para depuración
+            } catch (e) {
+                console.error('Error al guardar en localStorage:', e);
+                showStatusMessage('Error al guardar el progreso. Es posible que el navegador esté en modo de navegación privada o el almacenamiento esté lleno.', 'error');
+            }
+        }
+
+        /**
+         * Carga el estado de las materias aprobadas desde localStorage.
+         */
+        function loadState() {
+            try {
+                const savedState = localStorage.getItem('completedCourses');
+                if (savedState) {
+                    completedCourses = new Set(JSON.parse(savedState));
+                    // console.log('Estado cargado:', Array.from(completedCourses)); // Para depuración
+                }
+            } catch (e) {
+                console.error('Error al cargar desde localStorage:', e);
+                showStatusMessage('Error al cargar el progreso guardado.', 'error');
+            }
+        }
+
+        function showApprovalPopup(courseName) {
+            const popup = document.getElementById("approval-popup");
+            const message = document.getElementById("approval-message");
+            const closeBtn = document.getElementById("close-approval-popup");
+
+            // actualizar el texto dentro del pop up
+            message.textContent = `¡Felicidades! Aprobaste: ${courseName}`;
+
+            popup.style.display = "flex"; // mostrar pop up
+
+            // cerrar el pop up
+            closeBtn.onclick = () => {
+                popup.style.display = "none";
+            };
+        }
+
+        /**
+         * Genera dinámicamente la tabla de la malla curricular.
+         */
+        function renderMalla() {
+            // Limpiar contenido existente
+            semesterHeaders.innerHTML = '';
+            mallaBody.innerHTML = '';
+
+            // Determinar el número máximo de semestres
+            const maxSemester = Math.max(...coursesData.map(c => c.semester));
+            const coursesBySemester = {};
+            const maxCoursesPerSemester = {};
+
+            // Organizar cursos por semestre y contar cursos por semestre
+            for (let i = 1; i <= maxSemester; i++) {
+                coursesBySemester[i] = coursesData.filter(c => c.semester === i);
+                maxCoursesPerSemester[i] = coursesBySemester[i].length;
+            }
+
+            // Encontrar el máximo de cursos en cualquier semestre para determinar las filas de la tabla
+            const maxRows = Math.max(...Object.values(maxCoursesPerSemester));
+
+            // Generar encabezados de semestre
+            for (let i = 1; i <= maxSemester; i++) {
+                const th = document.createElement('th');
+                th.classList.add('semester-headers_lista');
+                if (i === maxSemester) {
+                    th.classList.remove('border-r'); // Eliminar borde derecho del último encabezado
+                }
+                th.textContent = `Semestre ${i}`;
+                semesterHeaders.appendChild(th);
+            }
+
+            // Generar filas y celdas de materias
+            for (let i = 0; i < maxRows; i++) {
+                const tr = document.createElement('tr');
+                for (let s = 1; s <= maxSemester; s++) {
+                    const td = document.createElement('td');
+                    td.classList.add('Malla_Ramo'); // Añadir padding y alinear al top
+                    const course = coursesBySemester[s][i];
+
+                    if (course) {
+                        const courseDiv = document.createElement('div');
+                        courseDiv.id = `course-${course.id}`;
+                        courseDiv.classList.add('course-cell');
+                        courseDiv.dataset.courseId = course.id;
+                        courseDiv.dataset.prerequisites = course.prerequisites.join(',');
+                        courseDiv.textContent = course.name;
+
+                        // Añadir evento de clic a cada materia
+                        courseDiv.addEventListener('click', () => {
+                            if (courseDiv.classList.contains('locked')) {
+                                showStatusMessage(`¡No puedes aprobar ${course.name}! Primero debes completar sus prerrequisitos.`, 'error');
+                                return;
+                            }
+
+                            if (completedCourses.has(course.id)) {
+                                completedCourses.delete(course.id);
+                                showStatusMessage(`Has desmarcado ${course.name}.`, 'info');
+                            } else {
+                                completedCourses.add(course.id);
+                                showStatusMessage(`¡Felicidades! Has aprobado ${course.name}.`, 'success');
+                                showApprovalPopup(course.name);
+                            }
+                            saveState();
+                            updateCourseStates(); // Actualizar el estado de todas las materias
+                        });
+                        td.appendChild(courseDiv);
+                    } else {
+                        // Celda vacía para mantener la estructura de la tabla
+                        td.classList.add('border', 'border-gray-200', 'bg-gray-50', 'rounded-lg', 'shadow-sm');
+                    }
+                    tr.appendChild(td);
+                }
+                mallaBody.appendChild(tr);
+            }
+        }
+
+        /**
+         * Actualiza las clases CSS de cada materia (aprobada, disponible, bloqueada)
+         * basándose en el estado de las materias aprobadas y sus prerrequisitos.
+         */
+        function updateCourseStates() {
+            const allCourseElements = document.querySelectorAll('.course-cell');
+
+            allCourseElements.forEach(courseEl => {
+                const courseId = courseEl.dataset.courseId;
+                const prerequisites = courseEl.dataset.prerequisites ? courseEl.dataset.prerequisites.split(',') : [];
+
+                // Limpiar clases de estado anteriores
+                courseEl.classList.remove('completed', 'available', 'locked');
+
+                if (completedCourses.has(courseId)) {
+                    courseEl.classList.add('completed');
+                } else {
+                    // Comprobar si todos los prerrequisitos están aprobados
+                    const allPrereqsMet = prerequisites.every(prereqId => completedCourses.has(prereqId));
+
+                    if (allPrereqsMet) {
+                        courseEl.classList.add('available');
+                    } else {
+                        courseEl.classList.add('locked');
+                    }
+                }
+            });
+        }
+
+        // Evento que se dispara cuando el DOM está completamente cargado
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState(); // Cargar el estado guardado al inicio
+            renderMalla(); // Renderizar la malla con los datos iniciales
+            updateCourseStates(); // Actualizar los estados visuales de las materias
+
+            // Evento para el botón de restablecer progreso
+            clearProgressBtn.addEventListener('click', () => {
+                const confirmClear = confirm('¿Estás seguro de que quieres restablecer todo tu progreso? Esta acción no se puede deshacer.');
+                if (confirmClear) {
+                    completedCourses.clear(); // Limpiar el conjunto de materias aprobadas
+                    saveState(); // Guardar el estado vacío
+                    updateCourseStates(); // Actualizar la UI
+                    showStatusMessage('¡Progreso restablecido con éxito!', 'success');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
